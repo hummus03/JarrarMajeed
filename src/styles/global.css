@@ -170,3 +170,61 @@ figcaption { font-size: 0.9rem; color: var(--muted); margin-top: var(--s3); }
 :root[data-theme='dark'] .themed { --accent: var(--pd-accent); --accent-text: var(--pd-accent-text); --accent-soft: var(--pd-soft); --accent-ink: var(--pd-ink); }
 .project-icon { flex: none; color: var(--accent-ink); }
 .title-row { display: flex; align-items: center; gap: var(--s3); }
+
+/* ───────────── Theme illustrations (decorative) ───────────── */
+.theme-art {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(48%, 600px);
+  color: var(--accent-ink); pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 5%, #000 45%);
+  mask-image: linear-gradient(to right, transparent 5%, #000 45%);
+}
+.theme-art svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 760px) {
+  .theme-art { width: 100%; opacity: 0.22; -webkit-mask-image: none; mask-image: none; }
+}
+
+/* project page header band */
+.project-hero {
+  position: relative; overflow: hidden; padding-bottom: var(--s6);
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg));
+  border-bottom: 1px solid var(--border);
+}
+.project-hero > .wrap { position: relative; z-index: 1; }
+
+/* home page project block */
+.featured.themed {
+  position: relative; overflow: hidden; padding: var(--s6); border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg)); border: 1px solid var(--border);
+}
+.featured.themed > * { position: relative; z-index: 1; }
+/* on the home page the art is a faint texture across the whole block, so it never competes with the text */
+.featured.themed > .theme-art {
+  position: absolute; z-index: 0; inset: 0; width: 100%; opacity: 0.2;
+  -webkit-mask-image: none; mask-image: none;
+}
+.featured.themed > .theme-art svg { transform: scale(1.15); }
+@media (max-width: 860px) {
+  .featured.themed { padding: var(--s4); }
+  .featured.themed > .theme-art { top: auto; height: 60%; opacity: 0.16; }
+}
+
+/* gentle motion, only when the visitor hasn't asked for reduced motion */
+.theme-art .art-spin, .theme-art .art-sway, .theme-art .art-float, .theme-art .art-bob { transform-box: fill-box; }
+.theme-art .art-sway { transform-origin: 100% 0%; }
+.theme-art .art-float, .theme-art .art-bob { transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .theme-art .art-twinkle { animation: art-twinkle 3.2s ease-in-out infinite; }
+  .theme-art .art-pulse { animation: art-pulse 2.4s ease-out infinite; }
+  .theme-art .art-bob { animation: art-bob 5s ease-in-out infinite; }
+  .theme-art .art-shoot { animation: art-shoot 7s ease-in infinite; }
+  .theme-art .art-spin { animation: art-spin 14s linear infinite; }
+  .theme-art .art-sway { animation: art-sway 7s ease-in-out infinite; }
+  .theme-art .art-float { animation: art-float 9s ease-in-out infinite; }
+}
+@keyframes art-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
+@keyframes art-pulse { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes art-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes art-shoot { 0%, 80% { opacity: 0; transform: translate(0, 0); } 84% { opacity: 1; } 100% { opacity: 0; transform: translate(160px, 60px); } }
+@keyframes art-spin { to { transform: rotate(360deg); } }
+@keyframes art-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-3deg); } }
+@keyframes art-float { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(8px, 10px) rotate(12deg); } }

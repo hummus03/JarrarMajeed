@@ -1,0 +1,112 @@
+---
+// Decorative illustration behind a project's header (or its home-page block), drawn in the
+// project's accent colour (currentColor). Purely decorative: aria-hidden, no pointer events.
+//   ball   → Touchline Takes: pitch markings, mowing stripes, a ball and its shot trail
+//   leaf   → WildLens: a leafy branch, a fern and a trail of paw prints
+//   planet → Orbital Tracker: stars, a ringed planet, an orbit and a satellite
+interface Props { theme: 'ball' | 'planet' | 'leaf' }
+const { theme } = Astro.props;
+
+// deterministic pseudo-random numbers so every build draws the same picture
+let seed = theme.length * 9973;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const f = (n: number) => n.toFixed(1);
+
+// ── shared shapes ──
+const leaf = (x: number, y: number, rot: number, s: number, extra = '') =>
+  `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"${extra}>` +
+  `<path d="M0 0C14-17 42-21 64 0C42 21 14 17 0 0Z" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="${f(2 / s)}"/>` +
+  `<path d="M2 0H58M20 0l10-7M20 0l10 7M38 0l9-6M38 0l9 6" stroke="currentColor" stroke-width="${f(1.4 / s)}" fill="none"/></g>`;
+
+const paw = (x: number, y: number, rot: number) =>
+  `<g transform="translate(${x} ${y}) rotate(${rot})" fill="currentColor" fill-opacity=".35">` +
+  `<ellipse cx="0" cy="6" rx="9" ry="7.5"/><ellipse cx="-10" cy="-6" rx="3.6" ry="4.6"/><ellipse cx="-3.5" cy="-11" rx="3.6" ry="4.8"/>` +
+  `<ellipse cx="3.5" cy="-11" rx="3.6" ry="4.8"/><ellipse cx="10" cy="-6" rx="3.6" ry="4.6"/></g>`;
+
+const sparkle = (x: number, y: number, r: number, cls = '') =>
+  `<path class="${cls}" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="currentColor"/>`;
+
+let svg = '';
+
+if (theme === 'ball') {
+  // mowing stripes
+  for (let i = 0; i < 16; i++) if (i % 2 === 0) svg += `<rect x="${i * 40}" y="0" width="40" height="420" fill="currentColor" fill-opacity=".05"/>`;
+  svg += `<g fill="none" stroke="currentColor" stroke-width="2.5" stroke-opacity=".45">
+    <rect x="24" y="24" width="592" height="372" rx="3"/>
+    <path d="M320 24V396"/><circle cx="320" cy="210" r="62"/>
+    <rect x="24" y="118" width="92" height="184"/><rect x="24" y="168" width="34" height="84"/>
+    <path d="M116 172a46 46 0 0 1 0 76"/>
+    <rect x="524" y="118" width="92" height="184"/><rect x="582" y="168" width="34" height="84"/>
+    <path d="M524 172a46 46 0 0 0 0 76"/>
+    <path d="M24 36a12 12 0 0 0 12-12M604 24a12 12 0 0 0 12 12M24 384a12 12 0 0 1 12 12M616 384a12 12 0 0 0-12 12"/>
+  </g>
+  <g fill="currentColor" fill-opacity=".5"><circle cx="320" cy="210" r="4"/><circle cx="88" cy="210" r="3"/><circle cx="552" cy="210" r="3"/></g>
+  <path d="M250 330C320 300 380 230 432 152" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" stroke-opacity=".6"/>
+  <g class="art-spin" style="transform-origin:462px 128px">
+    <circle cx="462" cy="128" r="30" fill="var(--bg)" stroke="currentColor" stroke-width="3"/>
+    <path d="M462 113l14 10-5 16h-18l-5-16z" fill="currentColor" fill-opacity=".75"/>
+    <path d="M462 113V98M476 123l14-5M471 139l9 12M453 139l-9 12M448 123l-14-5" stroke="currentColor" stroke-width="2.5" fill="none"/>
+  </g>`;
+}
+
+if (theme === 'planet') {
+  // starfield
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * 640, y = rnd() * 420, r = 0.8 + rnd() * 1.8;
+    const tw = i % 5 === 0 ? ` class="art-twinkle" style="animation-delay:${f(rnd() * 4)}s"` : '';
+    svg += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="currentColor" fill-opacity="${f(0.25 + rnd() * 0.5)}"${tw}/>`;
+  }
+  svg += sparkle(96, 70, 11, 'art-twinkle') + sparkle(560, 56, 8, 'art-twinkle') + sparkle(600, 330, 10, 'art-twinkle') +
+    sparkle(250, 380, 7, 'art-twinkle') + sparkle(170, 250, 6);
+  // shooting star
+  svg += `<g class="art-shoot"><path d="M120 40L200 70" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".7"/><circle cx="200" cy="70" r="2.6" fill="currentColor"/></g>`;
+  // orbit, planet and ring
+  svg += `<ellipse cx="420" cy="230" rx="212" ry="78" transform="rotate(-18 420 230)" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 9" stroke-opacity=".6"/>
+  <circle cx="420" cy="230" r="50" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.5"/>
+  <path d="M384 214c20-6 52-4 72 6M380 240c22 6 50 6 76-2" stroke="currentColor" stroke-width="2" fill="none" stroke-opacity=".45"/>
+  <ellipse cx="420" cy="230" rx="96" ry="22" transform="rotate(-18 420 230)" fill="none" stroke="currentColor" stroke-width="3"/>`;
+  // satellite on the orbit (lower left), with signal arcs
+  svg += `<g transform="translate(232 272) rotate(-18)">
+    <g class="art-bob">
+      <rect x="-9" y="-7" width="18" height="14" rx="2" fill="currentColor" fill-opacity=".8"/>
+      <g fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="1.8">
+        <rect x="-44" y="-8" width="30" height="16"/><rect x="14" y="-8" width="30" height="16"/>
+      </g>
+      <path d="M-34-8V8M-24-8V8M24-8V8M34-8V8M-14 0h5M9 0h5M0-7v-9" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="0" cy="-18" r="2.6" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path class="art-pulse" d="M-8-28a11 11 0 0 1 16 0"/>
+        <path class="art-pulse" style="animation-delay:.5s" d="M-14-35a20 20 0 0 1 28 0"/>
+        <path class="art-pulse" style="animation-delay:1s" d="M-20-42a29 29 0 0 1 40 0"/>
+      </g>
+    </g>
+  </g>`;
+}
+
+if (theme === 'leaf') {
+  // leafy branch from the top-right corner
+  svg += `<path d="M660 -10C560 40 500 70 380 150" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-opacity=".6"/>`;
+  svg += `<g class="art-sway">` +
+    leaf(600, 20, 150, 0.9) + leaf(560, 44, 35, 1) + leaf(520, 62, 160, 1.1) + leaf(478, 86, 30, 0.95) +
+    leaf(440, 108, 170, 0.9) + leaf(404, 134, 40, 0.75) + `</g>`;
+  // fern from the bottom-right corner
+  let fern = `<path d="M640 430C600 380 560 330 488 290" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".7"/>`;
+  for (let i = 0; i < 9; i++) {
+    const t = i / 9;
+    const x = 640 - 152 * t, y = 430 - 140 * t + 20 * t * t;
+    const s = 0.62 - t * 0.42;
+    fern += leaf(x, y, 200 + t * 15, s) + leaf(x, y, 300 + t * 15, s);
+  }
+  svg += `<g class="art-sway" style="animation-delay:-2s">${fern}</g>`;
+  // a few berries
+  svg += `<g fill="currentColor" fill-opacity=".45"><circle cx="372" cy="160" r="5"/><circle cx="384" cy="170" r="4"/><circle cx="366" cy="174" r="3.5"/></g>`;
+  // paw print trail
+  svg += paw(140, 380, -60) + paw(178, 346, -40) + paw(214, 352, -60) + paw(252, 318, -40) + paw(290, 322, -55);
+  // floating loose leaves
+  svg += leaf(300, 60, 210, 0.55, ' class="art-float"') + leaf(250, 200, 120, 0.45, ' class="art-float" style="animation-delay:-3s"');
+}
+---
+
+<div class={`theme-art theme-art-${theme}`} aria-hidden="true">
+  <svg viewBox="0 0 640 420" preserveAspectRatio="xMaxYMid slice" focusable="false" set:html={svg} />
+</div>

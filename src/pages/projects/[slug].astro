@@ -5,6 +5,7 @@ import Img from '../../components/Img.astro';
 import LinkButtons from '../../components/LinkButtons.astro';
 import { projects, themeStyle, type Project } from '../../data/projects';
 import ProjectIcon from '../../components/ProjectIcon.astro';
+import ThemeArt from '../../components/ThemeArt.astro';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -31,6 +32,8 @@ const path = `/projects/${p.slug}/`;
 >
   <article class="project themed" style={themeStyle(p)}>
     <!-- 1. Intro with links -->
+    <div class="project-hero">
+      <ThemeArt theme={p.theme.icon} />
     <header class="wrap intro">
       <a class="back" href={u('/#projects')}>← All projects</a>
       <h1 class="title-row"><ProjectIcon icon={p.theme.icon} size={40} />{p.title}</h1>
@@ -41,6 +44,7 @@ const path = `/projects/${p.slug}/`;
       {p.links.length > 0 && <div class="btn-row"><LinkButtons links={p.links} title={p.title} /></div>}
       {p.linkNote && <p class="link-note muted">{p.linkNote}</p>}
     </header>
+    </div>
 
     <!-- 2. Main video -->
     <div class="wrap hero-video">
@@ -183,7 +187,7 @@ const path = `/projects/${p.slug}/`;
 </Base>
 
 <style>
-  .intro { padding-top: var(--s6); display: grid; gap: var(--s3); justify-items: start; }
+  .intro { padding-top: var(--s6); position: relative; display: grid; gap: var(--s3); justify-items: start; }
   .back { font-weight: 600; text-decoration: none; margin-bottom: var(--s2); }
   .back:hover { text-decoration: underline; }
   .tagline { font-size: clamp(1.15rem, 2.4vw, 1.45rem); font-weight: 600; color: var(--accent-ink); max-width: 40ch; line-height: 1.35; }

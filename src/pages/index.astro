@@ -4,6 +4,7 @@ import Video from '../components/Video.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import LinkButtons from '../components/LinkButtons.astro';
 import ProjectIcon from '../components/ProjectIcon.astro';
+import ThemeArt from '../components/ThemeArt.astro';
 import { projects, themeStyle } from '../data/projects';
 import { site, isPlaceholder } from '../site.config';
 import { u } from '../lib/url';
@@ -47,6 +48,7 @@ const description = `${site.intro} Projects: ${projects.map((p) => p.title).join
       {
         featured.map((p, i) => (
           <article class="featured themed" style={themeStyle(p)}>
+            <ThemeArt theme={p.theme.icon} />
             <div class="featured-media">
               <Video video={p.mainVideo} eager={i === 0} />
             </div>
