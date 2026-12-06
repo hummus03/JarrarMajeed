@@ -27,14 +27,7 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --bg: #0f1115; --surface: #171a21; --surface-2: #1e222b; --text: #eceef2; --muted: #a6adba;
-    --border: #2b303b; --accent: #8eaeff; --accent-text: #0f1115; --accent-soft: #1d2847; --accent-ink: #b9ccff;
-    --focus: #fdba74; --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 30%);
-    color-scheme: dark;
-  }
-}
+/* Light is the default. Dark mode applies only when the visitor picks it with the toggle. */
 :root[data-theme='dark'] {
   --bg: #0f1115; --surface: #171a21; --surface-2: #1e222b; --text: #eceef2; --muted: #a6adba;
   --border: #2b303b; --accent: #8eaeff; --accent-text: #0f1115; --accent-soft: #1d2847; --accent-ink: #b9ccff;
@@ -90,10 +83,6 @@ code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-2);
 .theme-toggle .moon { display: none; }
 :root[data-theme='dark'] .theme-toggle .sun { display: none; }
 :root[data-theme='dark'] .theme-toggle .moon { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .theme-toggle .sun { display: none; }
-  :root:not([data-theme='light']) .theme-toggle .moon { display: block; }
-}
 @media (max-width: 420px) { .site-nav .nav-optional { display: none; } }
 
 .site-footer { border-top: 1px solid var(--border); margin-top: var(--s9); padding: var(--s6) 0 var(--s7); font-size: 0.95rem; }

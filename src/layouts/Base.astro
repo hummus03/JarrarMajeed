@@ -49,8 +49,7 @@ const year = new Date().getFullYear();
     <link rel="icon" href={u('/favicon-32.png')} sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
     <link rel="sitemap" href={u('/sitemap.xml')} />
-    <meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8f7f4" />
     {preloadImage && <link rel="preload" as="image" href={u(preloadImage)} fetchpriority="high" />}
     <link rel="preload" href={u('/fonts/dm-sans-latin.woff2')} as="font" type="font/woff2" crossorigin />
     <style set:html={`@font-face{font-family:'DM Sans';src:url('${u('/fonts/dm-sans-latin.woff2')}') format('woff2');font-weight:400 800;font-display:swap}`}></style>
@@ -107,11 +106,10 @@ const year = new Date().getFullYear();
         // ── Theme toggle ──
         var root = document.documentElement;
         var btn = document.querySelector('[data-theme-toggle]');
-        var mq = window.matchMedia('(prefers-color-scheme: dark)');
-        function isDark() { return root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches; }
+        // Light by default; dark only after the visitor chooses it (remembered in localStorage).
+        function isDark() { return root.dataset.theme === 'dark'; }
         function label() { btn.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme'); }
         label();
-        mq.addEventListener('change', label);
         btn.addEventListener('click', function () {
           var next = isDark() ? 'light' : 'dark';
           root.dataset.theme = next;
