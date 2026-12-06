@@ -24,7 +24,7 @@ export const site = {
     // shown as a tap-to-call link; set to '' to hide it
     phone: { display: '(805) 400-8782', tel: '+18054008782' },
     github: 'https://github.com/hummus03', // from the project kits; confirm it is yours
-    resume: '', // TODO optional: put resume.pdf in /public and set this to '/resume.pdf'
+    resume: '/Majeed_Jarrar_Resume.pdf', // file lives in /public
   },
 
   // Project order on the site. The first entries listed in `featured` are shown
