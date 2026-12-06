@@ -1,5 +1,6 @@
 ---
-import type { Project } from '../data/projects';
+import { themeStyle, type Project } from '../data/projects';
+import ProjectIcon from './ProjectIcon.astro';
 import { u } from '../lib/url';
 import LinkButtons from './LinkButtons.astro';
 interface Props { project: Project; headingLevel?: 'h2' | 'h3' }
@@ -7,7 +8,7 @@ const { project: p, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const card = u(`/projects/${p.slug}/img/card`);
 ---
-<article class="card">
+<article class="card themed" style={themeStyle(p)}>
   <div class="card-media">
     <img
       src={`${card}-600.jpg`}
@@ -17,7 +18,7 @@ const card = u(`/projects/${p.slug}/img/card`);
     />
   </div>
   <div class="card-body">
-    <H class="card-title"><a href={u(`/projects/${p.slug}/`)}>{p.title}</a></H>
+    <H class="card-title title-row"><ProjectIcon icon={p.theme.icon} size={22} /><a href={u(`/projects/${p.slug}/`)}>{p.title}</a></H>
     <p>{p.oneLiner}</p>
     <ul class="tags" aria-label="Tech stack">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
     {p.links.length > 0 && (

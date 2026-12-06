@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import Video from '../../components/Video.astro';
 import Img from '../../components/Img.astro';
 import LinkButtons from '../../components/LinkButtons.astro';
-import { projects, type Project } from '../../data/projects';
+import { projects, themeStyle, type Project } from '../../data/projects';
+import ProjectIcon from '../../components/ProjectIcon.astro';
 import { u } from '../../lib/url';
 
 export function getStaticPaths() {
@@ -28,11 +29,11 @@ const path = `/projects/${p.slug}/`;
   ogImageAlt={p.seo.ogImageAlt}
   preloadImage={`${p.mainVideo.src}-poster-web.jpg`}
 >
-  <article class="project">
+  <article class="project themed" style={themeStyle(p)}>
     <!-- 1. Intro with links -->
     <header class="wrap intro">
       <a class="back" href={u('/#projects')}>← All projects</a>
-      <h1>{p.title}</h1>
+      <h1 class="title-row"><ProjectIcon icon={p.theme.icon} size={40} />{p.title}</h1>
       <p class="tagline">{p.tagline}</p>
       <p class="lead">{p.oneLiner}</p>
       {p.role && <p class="role"><b>My role:</b> {p.role}</p>}

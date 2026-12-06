@@ -26,6 +26,8 @@ export type Video = {
 
 export type Link = { label: string; href: string; kind: 'live' | 'store' | 'code' };
 
+export type ThemeColors = { accent: string; accentText: string; soft: string; ink: string };
+
 export type Project = {
   slug: string;
   title: string;
@@ -39,6 +41,8 @@ export type Project = {
   linkNote?: string;
   seo: { title: string; description: string; ogTitle: string; ogDescription: string; ogImageAlt: string };
   cardAlt: string;
+  /** per-project accent colour and icon (light and dark values) */
+  theme: { icon: 'ball' | 'planet' | 'leaf'; light: ThemeColors; dark: ThemeColors };
   overview: string[];
   mainVideo: Video;
   feature: { heading: string; intro: string; steps: string[]; video: Video };
@@ -60,6 +64,11 @@ const phone = [300, 600];
 const TT = P('touchline-takes');
 const touchline: Project = {
   slug: 'touchline-takes',
+  theme: {
+    icon: 'ball', // football
+    light: { accent: '#7a1f31', accentText: '#ffffff', soft: '#f6e4e7', ink: '#6e1a2a' },
+    dark: { accent: '#f2a7b5', accentText: '#1a0b0f', soft: '#3a1820', ink: '#f7c4ce' },
+  },
   title: 'Touchline Takes',
   tagline: 'An AI football newsroom that checks every claim against its source.',
   oneLiner:
@@ -202,6 +211,11 @@ const touchline: Project = {
 const OT = P('orbital-tracker');
 const orbital: Project = {
   slug: 'orbital-tracker',
+  theme: {
+    icon: 'planet', // space
+    light: { accent: '#4338ca', accentText: '#ffffff', soft: '#e6e7fb', ink: '#3730a3' },
+    dark: { accent: '#a5b4fc', accentText: '#0d1030', soft: '#1f2350', ink: '#c7d2fe' },
+  },
   title: 'Orbital Tracker',
   tagline: 'Where is the ISS right now, and when does it pass over you?',
   oneLiner:
@@ -328,6 +342,11 @@ const orbital: Project = {
 const WL = P('wildlens');
 const wildlens: Project = {
   slug: 'wildlens',
+  theme: {
+    icon: 'leaf', // nature
+    light: { accent: '#2f6b4f', accentText: '#ffffff', soft: '#e2efe7', ink: '#245a41' },
+    dark: { accent: '#8fd1ae', accentText: '#0b1f15', soft: '#173326', ink: '#b4e3c9' },
+  },
   title: 'WildLens',
   tagline: 'Every sighting finds its place on the map.',
   oneLiner:
@@ -463,3 +482,10 @@ const all: Record<string, Project> = {
 import { site } from '../site.config';
 export const projects: Project[] = site.order.map((s) => all[s]);
 export const getProject = (slug: string) => all[slug];
+
+/** inline style that sets a project's theme variables (see .themed in global.css) */
+export const themeStyle = (p: Project) => {
+  const { light: l, dark: d } = p.theme;
+  return `--pl-accent:${l.accent};--pl-accent-text:${l.accentText};--pl-soft:${l.soft};--pl-ink:${l.ink};` +
+    `--pd-accent:${d.accent};--pd-accent-text:${d.accentText};--pd-soft:${d.soft};--pd-ink:${d.ink}`;
+};

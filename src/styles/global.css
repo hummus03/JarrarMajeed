@@ -164,3 +164,9 @@ figcaption { font-size: 0.9rem; color: var(--muted); margin-top: var(--s3); }
 .prose { display: grid; gap: var(--s4); max-width: 68ch; }
 .prose p { color: var(--muted); }
 .prose p:first-child { color: var(--text); }
+
+/* ───────────── Per-project theme (accent colour + icon) ───────────── */
+.themed { --accent: var(--pl-accent); --accent-text: var(--pl-accent-text); --accent-soft: var(--pl-soft); --accent-ink: var(--pl-ink); }
+:root[data-theme='dark'] .themed { --accent: var(--pd-accent); --accent-text: var(--pd-accent-text); --accent-soft: var(--pd-soft); --accent-ink: var(--pd-ink); }
+.project-icon { flex: none; color: var(--accent-ink); }
+.title-row { display: flex; align-items: center; gap: var(--s3); }

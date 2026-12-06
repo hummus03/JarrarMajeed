@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import Video from '../components/Video.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import LinkButtons from '../components/LinkButtons.astro';
-import { projects } from '../data/projects';
+import ProjectIcon from '../components/ProjectIcon.astro';
+import { projects, themeStyle } from '../data/projects';
 import { site, isPlaceholder } from '../site.config';
 import { u } from '../lib/url';
 
@@ -45,12 +46,13 @@ const description = `${site.intro} Projects: ${projects.map((p) => p.title).join
     <div class="featured-list">
       {
         featured.map((p, i) => (
-          <article class="featured">
+          <article class="featured themed" style={themeStyle(p)}>
             <div class="featured-media">
               <Video video={p.mainVideo} eager={i === 0} />
             </div>
             <div class="featured-body">
-              <h3>
+              <h3 class="title-row">
+                <ProjectIcon icon={p.theme.icon} />
                 <a href={u(`/projects/${p.slug}/`)}>{p.title}</a>
               </h3>
               <p class="featured-line">{p.oneLiner}</p>

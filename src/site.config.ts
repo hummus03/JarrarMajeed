@@ -16,7 +16,7 @@ export const site = {
   initials: 'MJ', // used in the favicon and the home og image
   role: '', // optional: leave empty to hide it
   intro:
-    "I have a background in computer science. Outside of building fun projects, I enjoy watching and playing sports, the outdoors, and all things space.",
+    "I have a background in computer science. Outside of building fun projects, I enjoy watching and playing sports, the outdoors and space.",
 
   contact: {
     email: 'majeed.h.jarrar@gmail.com',
