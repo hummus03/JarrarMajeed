@@ -210,7 +210,6 @@ const orbital: Project = {
   role: null, // TODO: confirm whether you built it alone or with a team
   // No live demo yet: add one here once it's deployed. Never link to a placeholder.
   links: [{ label: 'Code', href: 'https://github.com/hummus03/Orbital-Tracker', kind: 'code' }],
-  linkNote: 'Not deployed yet. The screen recordings below are the demo.',
   seo: {
     title: 'Orbital Tracker: live satellite tracking and pass prediction',
     description:
@@ -337,7 +336,6 @@ const wildlens: Project = {
   role: null, // TODO: confirm whether you built it alone or with a team
   // There is no live demo; the recordings are the demo.
   links: [{ label: 'Code', href: 'https://github.com/hummus03/wildlens', kind: 'code' }],
-  linkNote: 'No live demo yet. The screen recordings below are the demo.',
   seo: {
     title: 'WildLens: community wildlife mapping',
     description:
