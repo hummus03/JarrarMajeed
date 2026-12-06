@@ -1,0 +1,72 @@
+---
+import type { Video } from '../data/projects';
+import { u } from '../lib/url';
+
+interface Props {
+  video: Video;
+  /** only the top video on a page: autoplays and preloads metadata right away */
+  eager?: boolean;
+  phone?: boolean;
+  caption?: string;
+}
+const { video, eager = false, phone = false, caption } = Astro.props;
+const src = u(video.src);
+---
+
+<figure class:list={['video-figure', { 'phone-figure': phone }]}>
+  <div class={phone ? 'phone' : 'frame'}>
+    <div class="vid">
+      {
+        eager ? (
+          <video
+            data-vid
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster={`${src}-poster-web.jpg`}
+            width={video.w}
+            height={video.h}
+            aria-label={video.label}
+          >
+            <source src={`${src}.mp4`} type="video/mp4" />
+            <source src={`${src}.webm`} type="video/webm" />
+          </video>
+        ) : (
+          <video
+            data-vid
+            muted
+            loop
+            playsinline
+            controls
+            preload="none"
+            poster={`${src}-poster-web.jpg`}
+            width={video.w}
+            height={video.h}
+            aria-label={video.label}
+          >
+            <source src={`${src}.mp4`} type="video/mp4" />
+            <source src={`${src}.webm`} type="video/webm" />
+          </video>
+        )
+      }
+      {/* Stop autoplay before it starts for reduced-motion users (runs during parsing). */}
+      {eager && (
+        <script is:inline>
+          (function (v) {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              v.removeAttribute('autoplay'); v.pause(); v.controls = true;
+            }
+          })(document.currentScript.parentElement.querySelector('video'));
+        </script>
+      )}
+      <button class="vid-toggle" type="button" hidden>
+        <svg class="i-pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1" width="3" height="10" fill="currentColor"></rect><rect x="7" y="1" width="3" height="10" fill="currentColor"></rect></svg>
+        <svg class="i-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"></path></svg>
+        <span class="t">Pause</span><span class="visually-hidden"> video</span>
+      </button>
+    </div>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

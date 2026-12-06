@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Video from '../components/Video.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import LinkButtons from '../components/LinkButtons.astro';
+import { projects } from '../data/projects';
+import { site, isPlaceholder } from '../site.config';
+import { u } from '../lib/url';
+
+const featured = projects.filter((p) => (site.featured as readonly string[]).includes(p.slug));
+const others = projects.filter((p) => !(site.featured as readonly string[]).includes(p.slug));
+const c = site.contact;
+
+const todo = (['name', 'intro'] as const).filter((k) => isPlaceholder(site[k]));
+if (todo.length) console.warn(`\n[site.config.ts] Still placeholders: ${todo.join(', ')}\n`);
+
+const nameOk = !isPlaceholder(site.name);
+const title = site.role ? `${site.name} · ${site.role}` : `${site.name}: projects`;
+const description = `${site.intro} Projects: ${projects.map((p) => p.title).join(', ')}.`;
+---
+
+<Base
+  title={title}
+  description={description}
+  path="/"
+  ogTitle={nameOk ? `${site.name}: projects` : 'Projects'}
+  ogImage="/og-image.jpg"
+  preloadImage={featured[0] && `${featured[0].mainVideo.src}-poster-web.jpg`}
+  ogImageAlt={`${site.name}${site.role ? `, ${site.role}` : ''}. Previews of ${projects.map((p) => p.title).join(', ')}.`}
+>
+  <section class="hero wrap" aria-labelledby="hero-name">
+    <h1 id="hero-name">{site.name}</h1>
+    {site.role && <p class="hero-role">{site.role}</p>}
+    <p class="hero-intro">{site.intro}</p>
+    <ul class="hero-links" aria-label="Contact links">
+      {c.email && <li><a href={`mailto:${c.email}`}>Email</a></li>}
+      {c.linkedin && <li><a href={c.linkedin}>LinkedIn</a></li>}
+      {c.github && <li><a href={c.github}>GitHub</a></li>}
+      {c.resume && <li><a href={u(c.resume)}>Resume (PDF)</a></li>}
+    </ul>
+  </section>
+
+  <section id="projects" class="wrap featured-section" aria-labelledby="featured-h">
+    <h2 id="featured-h" class="visually-hidden">Featured projects</h2>
+    <div class="featured-list">
+      {
+        featured.map((p, i) => (
+          <article class="featured">
+            <div class="featured-media">
+              <Video video={p.mainVideo} eager={i === 0} />
+            </div>
+            <div class="featured-body">
+              <p class="eyebrow">Featured project</p>
+              <h3>
+                <a href={u(`/projects/${p.slug}/`)}>{p.title}</a>
+              </h3>
+              <p class="featured-line">{p.oneLiner}</p>
+              <ul class="tags" aria-label="Tech stack">
+                {p.tags.map((t) => (
+                  <li class="tag">{t}</li>
+                ))}
+              </ul>
+              <div class="btn-row">
+                <a class="btn" href={u(`/projects/${p.slug}/`)}>
+                  View project<span class="visually-hidden">: {p.title}</span>
+                </a>
+                <LinkButtons links={p.links} title={p.title} primaryFirst={false} />
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  {
+    others.length > 0 && (
+      <section class="wrap section" aria-labelledby="more-h">
+        <div class="section-head">
+          <h2 id="more-h">More projects</h2>
+        </div>
+        <div class="card-grid">
+          {others.map((p) => (
+            <ProjectCard project={p} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section id="contact" class="wrap section" aria-labelledby="contact-h">
+    <div class="contact">
+      <h2 id="contact-h">Get in touch</h2>
+      {c.email && <p class="muted">Email me at <a href={`mailto:${c.email}`}>{c.email}</a>.</p>}
+      <div class="btn-row">
+        {c.email && <a class="btn" href={`mailto:${c.email}`}>Email me</a>}
+        {c.linkedin && <a class="btn secondary" href={c.linkedin}>LinkedIn</a>}
+        {c.phone && <a class="btn secondary" href={`tel:${c.phone.tel}`}>Call {c.phone.display}</a>}
+        {c.github && <a class="btn secondary" href={c.github}>GitHub</a>}
+        {c.resume && <a class="btn secondary" href={u(c.resume)}>Resume (PDF)</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-top: var(--s7); padding-bottom: var(--s6); display: grid; gap: var(--s3); }
+  .hero-role { font-size: clamp(1.1rem, 2.4vw, 1.4rem); font-weight: 600; color: var(--accent-ink); }
+  .hero-intro { max-width: 60ch; color: var(--muted); font-size: 1.05rem; }
+  .hero-links { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); list-style: none; padding: 0; margin: var(--s2) 0 0; }
+  .hero-links a { font-weight: 600; }
+  @media (max-width: 640px) {
+    .hero { padding-top: var(--s5); padding-bottom: var(--s5); gap: var(--s2); }
+    .hero-intro { font-size: 1rem; }
+  }
+
+  .featured-list { display: grid; gap: var(--s8); }
+  .featured {
+    display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s6); align-items: center;
+  }
+  .featured:nth-child(even) .featured-media { order: 2; }
+  .featured-body { display: grid; gap: var(--s3); justify-items: start; }
+  .featured-body h3 { font-size: clamp(1.5rem, 3vw, 2rem); }
+  .featured-body h3 a { color: var(--text); text-decoration: none; }
+  .featured-body h3 a:hover { text-decoration: underline; }
+  .featured-line { color: var(--muted); }
+  .featured-body .btn-row { margin-top: var(--s2); }
+  @media (max-width: 860px) {
+    .featured { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+    .featured:nth-child(even) .featured-media { order: 0; }
+    .featured-list { gap: var(--s7); }
+  }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--s5); }
+  @media (min-width: 900px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .contact {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: var(--s7) var(--s6); display: grid; gap: var(--s5); justify-items: start; box-shadow: var(--shadow);
+  }
+  @media (max-width: 480px) { .contact { padding: var(--s6) var(--s5); } }
+</style>

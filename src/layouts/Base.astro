@@ -1,0 +1,173 @@
+---
+import '../styles/global.css';
+import { site } from '../site.config';
+import { u, abs } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string; // e.g. '/' or '/projects/wildlens/'
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage: string; // site path, e.g. '/og-image.jpg'
+  ogImageAlt: string;
+  /** poster of the top video, preloaded because it is the largest paint */
+  preloadImage?: string;
+}
+const { title, description, path, ogTitle = title, ogDescription = description, ogImage, ogImageAlt, preloadImage } = Astro.props;
+const canonical = abs(path);
+const ogImageUrl = abs(ogImage);
+const c = site.contact;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={u('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={u('/sitemap.xml')} />
+    <meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    {preloadImage && <link rel="preload" as="image" href={u(preloadImage)} fetchpriority="high" />}
+    <link rel="preload" href={u('/fonts/dm-sans-latin.woff2')} as="font" type="font/woff2" crossorigin />
+    <style set:html={`@font-face{font-family:'DM Sans';src:url('${u('/fonts/dm-sans-latin.woff2')}') format('woff2');font-weight:400 800;font-display:swap}`}></style>
+
+    <!-- Theme + feature flags before first paint (no flash of the wrong theme) -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.remove('no-js');
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'light' || t === 'dark') d.dataset.theme = t;
+        } catch (e) {}
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('reduce-motion');
+      })();
+    </script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={u('/')}>{site.name}</a>
+        <nav class="site-nav" aria-label="Main">
+          <a href={u('/#projects')}>Projects</a>
+          <a class="nav-optional" href={u('/#contact')}>Contact</a>
+          <button class="theme-toggle" type="button" aria-label="Switch to dark theme" data-theme-toggle>
+            <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+            <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p class="muted">© {year} {site.name}</p>
+        <ul class="btn-row" style="list-style:none;margin:0;padding:0" aria-label="Contact links">
+          {c.email && <li><a href={`mailto:${c.email}`}>Email</a></li>}
+          {c.linkedin && <li><a href={c.linkedin}>LinkedIn</a></li>}
+          {c.phone && <li><a href={`tel:${c.phone.tel}`}>{c.phone.display}</a></li>}
+          {c.github && <li><a href={c.github}>GitHub</a></li>}
+          {c.resume && <li><a href={u(c.resume)}>Resume (PDF)</a></li>}
+        </ul>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        // ── Theme toggle ──
+        var root = document.documentElement;
+        var btn = document.querySelector('[data-theme-toggle]');
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        function isDark() { return root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches; }
+        function label() { btn.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme'); }
+        label();
+        mq.addEventListener('change', label);
+        btn.addEventListener('click', function () {
+          var next = isDark() ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          label();
+        });
+
+        // ── Videos ──
+        // The top video on a page has autoplay + preload="metadata" in the HTML.
+        // Every other video ships with preload="none" + controls (so it still works
+        // without JS) and is started here when it scrolls into view.
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var vids = Array.prototype.slice.call(document.querySelectorAll('video[data-vid]'));
+        if (reduce) {
+          vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+          return;
+        }
+        function setBtn(v) {
+          var b = v.parentElement.querySelector('.vid-toggle');
+          if (!b) return;
+          if (v.dataset.userPaused) b.setAttribute('data-paused', ''); else b.removeAttribute('data-paused');
+          b.querySelector('.t').textContent = v.dataset.userPaused ? 'Play' : 'Pause';
+        }
+        vids.forEach(function (v) {
+          v.controls = false;
+          var b = v.parentElement.querySelector('.vid-toggle');
+          if (b) {
+            b.hidden = false;
+            b.addEventListener('click', function () {
+              if (v.dataset.userPaused) { delete v.dataset.userPaused; v.play().catch(function () {}); }
+              else { v.dataset.userPaused = '1'; v.pause(); }
+              setBtn(v);
+            });
+          }
+        });
+        if (!('IntersectionObserver' in window)) {
+          vids.forEach(function (v) { v.preload = 'metadata'; v.autoplay = true; v.play().catch(function () {}); });
+          return;
+        }
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            var v = e.target;
+            if (e.isIntersecting) {
+              if (v.preload === 'none') v.preload = 'metadata';
+              if (!v.dataset.userPaused) {
+                v.autoplay = true;
+                var p = v.play();
+                if (p) p.catch(function () { v.controls = true; });
+              }
+            } else if (!v.paused) {
+              v.pause();
+            }
+          });
+        }, { rootMargin: '200px 0px', threshold: 0.01 });
+        vids.forEach(function (v) { io.observe(v); });
+      })();
+    </script>
+  </body>
+</html>

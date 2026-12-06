@@ -1,0 +1,261 @@
+---
+import Base from '../../layouts/Base.astro';
+import Video from '../../components/Video.astro';
+import Img from '../../components/Img.astro';
+import LinkButtons from '../../components/LinkButtons.astro';
+import { projects, type Project } from '../../data/projects';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { p, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+interface Props { p: Project; next: Project }
+const { p, next } = Astro.props;
+const path = `/projects/${p.slug}/`;
+---
+
+<Base
+  title={p.seo.title}
+  description={p.seo.description}
+  path={path}
+  ogTitle={p.seo.ogTitle}
+  ogDescription={p.seo.ogDescription}
+  ogImage={`/projects/${p.slug}/og-image.jpg`}
+  ogImageAlt={p.seo.ogImageAlt}
+  preloadImage={`${p.mainVideo.src}-poster-web.jpg`}
+>
+  <article class="project">
+    <!-- 1. Intro with links -->
+    <header class="wrap intro">
+      <a class="back" href={u('/#projects')}>← All projects</a>
+      <h1>{p.title}</h1>
+      <p class="tagline">{p.tagline}</p>
+      <p class="lead">{p.oneLiner}</p>
+      {p.role && <p class="role"><b>My role:</b> {p.role}</p>}
+      <ul class="tags" aria-label="Tech stack">{p.tags.map((t) => <li class="tag">{t}</li>)}</ul>
+      {p.links.length > 0 && <div class="btn-row"><LinkButtons links={p.links} title={p.title} /></div>}
+      {p.linkNote && <p class="link-note muted">{p.linkNote}</p>}
+    </header>
+
+    <!-- 2. Main video -->
+    <div class="wrap hero-video">
+      <Video video={p.mainVideo} eager caption={p.mainVideo.caption} />
+    </div>
+
+    <section class="wrap section" aria-labelledby="overview-h">
+      <div class="section-head"><h2 id="overview-h">Overview</h2></div>
+      <div class="prose">{p.overview.map((t) => <p>{t}</p>)}</div>
+    </section>
+
+    <!-- 3. Feature video with its steps -->
+    <section class="wrap section" aria-labelledby="feature-h">
+      <div class="split">
+        <div class="split-media"><Video video={p.feature.video} /></div>
+        <div class="split-text">
+          <p class="eyebrow">Main feature</p>
+          <h2 id="feature-h">{p.feature.heading}</h2>
+          <p class="muted">{p.feature.intro}</p>
+          <ol class="steps">{p.feature.steps.map((s) => <li set:html={s} />)}</ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Phone video -->
+    <section class="wrap section" aria-labelledby="phone-h">
+      <div class="split phone-split">
+        <div class="split-media"><Video video={p.phone.video} phone /></div>
+        <div class="split-text">
+          <h2 id="phone-h">{p.phone.heading}</h2>
+          {p.phone.text.map((t) => <p class="muted">{t}</p>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Screenshot gallery -->
+    <section class="wrap section" aria-labelledby="gallery-h">
+      <div class="section-head">
+        <h2 id="gallery-h">Screenshots</h2>
+        {p.gallery.noteHtml && <p class="muted small" set:html={p.gallery.noteHtml} />}
+      </div>
+      <ul class="gallery-desktop" role="list">
+        {p.gallery.desktop.map((img) => (
+          <li>
+            <a class="frame shot" href={u(img.full ?? `${img.base}-1600.jpg`)}>
+              <Img img={img} sizes="(max-width: 760px) calc(100vw - 32px), 540px" />
+              <span class="visually-hidden"> (opens full-size image)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <h3 class="sub-h">On a phone</h3>
+      <ul class="gallery-phone" role="list">
+        {p.gallery.phone.map((img) => (
+          <li>
+            <a class="phone shot" href={u(img.full ?? `${img.base}-600.jpg`)}>
+              <div><Img img={img} sizes="(max-width: 520px) 45vw, 200px" /></div>
+              <span class="visually-hidden"> (opens full-size image)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- 6. Features -->
+    <section class="wrap section" aria-labelledby="features-h">
+      <div class="section-head"><h2 id="features-h">{p.features.heading}</h2></div>
+      <ul class="feature-grid" role="list">
+        {p.features.items.map((f) => (
+          <li class="feature"><h3>{f.title}</h3><p class="muted">{f.text}</p></li>
+        ))}
+      </ul>
+    </section>
+
+    {p.pipeline && (
+      <section class="wrap section" aria-labelledby="pipeline-h">
+        <div class="section-head">
+          <h2 id="pipeline-h">{p.pipeline.heading}</h2>
+          <p class="muted">{p.pipeline.intro}</p>
+        </div>
+        <ol class="pipeline">
+          {p.pipeline.rows.map((r) => (
+            <li>
+              <div class="pipe-head"><h3>{r.name}</h3><span class:list={['kind', `kind-${r.kind.split(' ')[0].toLowerCase()}`]}>{r.kind}</span></div>
+              <p class="muted">{r.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {p.stats && (
+      <section class="wrap section" aria-labelledby="stats-h">
+        <div class="section-head">
+          <h2 id="stats-h">{p.stats.heading}</h2>
+          <p class="muted">{p.stats.asOf}</p>
+        </div>
+        <dl class="stats">
+          {p.stats.items.map((s) => (
+            <div class="stat"><dt>{s.label}</dt><dd>{s.value}</dd></div>
+          ))}
+        </dl>
+        <p class="muted small stats-note" set:html={p.stats.noteHtml} />
+      </section>
+    )}
+
+    {p.bullets && (
+      <section class="wrap section" aria-labelledby="bullets-h">
+        <div class="section-head"><h2 id="bullets-h">{p.bullets.heading}</h2></div>
+        <ul class="bullets">{p.bullets.items.map((b) => <li>{b}</li>)}</ul>
+      </section>
+    )}
+
+    <!-- 7. Tech stack -->
+    <section class="wrap section" aria-labelledby="stack-h">
+      <div class="section-head"><h2 id="stack-h">Tech stack</h2></div>
+      <dl class="stack">
+        {p.stack.map((s) => (
+          <div><dt>{s.group}</dt><dd>{s.items}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <!-- 8. Photo credits -->
+    <section class="wrap section" aria-labelledby="credits-h">
+      <div class="credits">
+        <h2 id="credits-h">{p.credits.heading}</h2>
+        {p.credits.html.map((h) => (h.trim().startsWith('<ul') ? <Fragment set:html={h} /> : <p set:html={h} />))}
+      </div>
+    </section>
+
+    <nav class="wrap section pager" aria-label="Project navigation">
+      <a class="btn secondary" href={u('/')}>← Home</a>
+      <a class="next" href={u(`/projects/${next.slug}/`)}>
+        <span class="muted small">Next project</span>
+        <span class="next-title">{next.title} →</span>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .intro { padding-top: var(--s6); display: grid; gap: var(--s3); justify-items: start; }
+  .back { font-weight: 600; text-decoration: none; margin-bottom: var(--s2); }
+  .back:hover { text-decoration: underline; }
+  .tagline { font-size: clamp(1.15rem, 2.4vw, 1.45rem); font-weight: 600; color: var(--accent-ink); max-width: 40ch; line-height: 1.35; }
+  .lead { color: var(--muted); max-width: 65ch; }
+  .role { max-width: 65ch; }
+  .intro .btn-row { margin-top: var(--s2); }
+  .link-note { font-size: 0.95rem; }
+  .hero-video { margin-top: var(--s6); }
+  .small { font-size: 0.92rem; }
+
+  .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s7); align-items: center; }
+  .split-text { display: grid; gap: var(--s3); }
+  .phone-split { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); }
+  @media (max-width: 860px) {
+    .split, .phone-split { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
+    .split-text { order: -1; }
+  }
+
+  .steps { list-style: none; counter-reset: s; padding: 0; margin: var(--s2) 0 0; display: grid; gap: var(--s4); }
+  .steps li { counter-increment: s; position: relative; padding-left: 42px; color: var(--muted); }
+  .steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 0.85rem; display: grid; place-items: center;
+  }
+  .steps :global(b) { color: var(--text); }
+
+  ul[role='list'] { list-style: none; padding: 0; margin: 0; }
+  .gallery-desktop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); align-items: start; }
+  @media (max-width: 760px) { .gallery-desktop { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
+  .shot { display: block; }
+  .shot:hover { border-color: var(--muted); }
+  .sub-h { margin: var(--s7) 0 var(--s5); }
+  .gallery-phone { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: var(--s5); }
+  @media (max-width: 520px) { .gallery-phone { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); } }
+  .gallery-phone .phone { padding: 6px; border-radius: 28px; max-width: 220px; }
+  .gallery-phone .phone > div { border-radius: 22px; }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--s4); }
+  .feature, .pipeline li, .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s5);
+  }
+  .feature { display: grid; gap: var(--s2); align-content: start; }
+
+  .pipeline { list-style: none; counter-reset: a; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--s4); }
+  .pipeline li { counter-increment: a; display: grid; gap: var(--s2); align-content: start; }
+  .pipe-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+  .pipe-head h3::before { content: counter(a) '. '; color: var(--muted); }
+  .kind { font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .kind-machine { color: var(--accent-ink); border-color: var(--accent-ink); }
+  .kind-generative { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--s4); margin: 0; }
+  .stat { display: flex; flex-direction: column-reverse; gap: var(--s1); }
+  .stat dd { margin: 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; }
+  .stat dt { color: var(--muted); }
+  .stats-note { margin-top: var(--s4); }
+
+  .bullets { display: grid; gap: var(--s3); max-width: 75ch; padding-left: 1.2em; margin: 0; color: var(--muted); }
+
+  .stack { display: grid; gap: 0; margin: 0; border-top: 1px solid var(--border); }
+  .stack > div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: var(--s4); padding: var(--s4) 0; border-bottom: 1px solid var(--border); }
+  .stack dt { font-weight: 700; }
+  .stack dd { margin: 0; color: var(--muted); }
+  @media (max-width: 600px) { .stack > div { grid-template-columns: minmax(0, 1fr); gap: var(--s1); } }
+
+  .credits { background: var(--surface-2); border-radius: var(--radius-lg); padding: var(--s6); display: grid; gap: var(--s3); font-size: 0.95rem; color: var(--muted); }
+  .credits h2 { font-size: 1.3rem; color: var(--text); }
+  .credits :global(b) { color: var(--text); }
+  .credits :global(.credit-list) { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+  @media (max-width: 480px) { .credits { padding: var(--s5); } }
+
+  .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s4); }
+  .next { display: grid; text-align: right; text-decoration: none; padding: var(--s2) var(--s3); border-radius: var(--radius); }
+  .next-title { font-size: 1.25rem; font-weight: 700; color: var(--text); }
+  .next:hover .next-title { color: var(--accent-ink); }
+</style>

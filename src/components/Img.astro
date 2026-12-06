@@ -1,0 +1,24 @@
+---
+import type { Img } from '../data/projects';
+import { u } from '../lib/url';
+
+interface Props {
+  img: Img;
+  sizes: string;
+  eager?: boolean;
+}
+const { img, sizes, eager = false } = Astro.props;
+const srcset = img.widths.map((w) => `${u(img.base)}-${w}.jpg ${w}w`).join(', ');
+const fallback = `${u(img.base)}-${img.widths[Math.min(1, img.widths.length - 1)]}.jpg`;
+---
+
+<img
+  src={fallback}
+  srcset={srcset}
+  sizes={sizes}
+  width={img.w}
+  height={img.h}
+  alt={img.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/>

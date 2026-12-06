@@ -1,0 +1,16 @@
+---
+import type { Link } from '../data/projects';
+interface Props { links: Link[]; title: string; primaryFirst?: boolean }
+const { links, title, primaryFirst = true } = Astro.props;
+const icons: Record<Link['kind'], string> = {
+  live: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  store: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  code: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',
+};
+---
+{links.map((l, i) => (
+  <a class:list={['btn', { secondary: !(primaryFirst && i === 0) }]} href={l.href} rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[l.kind]} />
+    {l.label}<span class="visually-hidden"> for {title}</span>
+  </a>
+))}
