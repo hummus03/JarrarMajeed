@@ -29,8 +29,8 @@ export const site = {
 
   // Project order on the site. The first entries listed in `featured` are shown
   // large at the top of the home page; the rest appear as cards.
-  order: ['touchline-takes', 'orbital-tracker', 'wildlens'],
-  featured: ['touchline-takes', 'orbital-tracker'],
+  order: ['touchline-takes', 'wildlens', 'orbital-tracker'],
+  featured: ['touchline-takes', 'wildlens', 'orbital-tracker'],
 } as const;
 
 export const isPlaceholder = (v: string) => /^\[.*\]$/.test(v.trim());

@@ -41,7 +41,7 @@ const description = `${site.intro} Projects: ${projects.map((p) => p.title).join
   </section>
 
   <section id="projects" class="wrap featured-section" aria-labelledby="featured-h">
-    <h2 id="featured-h" class="visually-hidden">Featured projects</h2>
+    <h2 id="featured-h" class="visually-hidden">Projects</h2>
     <div class="featured-list">
       {
         featured.map((p, i) => (
@@ -50,7 +50,6 @@ const description = `${site.intro} Projects: ${projects.map((p) => p.title).join
               <Video video={p.mainVideo} eager={i === 0} />
             </div>
             <div class="featured-body">
-              <p class="eyebrow">Featured project</p>
               <h3>
                 <a href={u(`/projects/${p.slug}/`)}>{p.title}</a>
               </h3>
