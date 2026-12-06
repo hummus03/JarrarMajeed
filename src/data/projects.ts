@@ -208,10 +208,8 @@ const orbital: Project = {
     'A Flask app that tracks satellites from CelesTrak TLEs with SGP4, predicts passes over any location and charts recent launch outcomes.',
   tags: ['Python', 'Flask', 'Skyfield (SGP4)', 'Leaflet', 'Three.js'],
   role: null, // TODO: confirm whether you built it alone or with a team
-  // TODO: the repository (github.com/hummus03/Orbital-Tracker) is private and there is no
-  // live demo. Add { label: 'Code', href: '...', kind: 'code' } once it's public, and a
-  // live link once it's deployed. Never link to a placeholder.
-  links: [],
+  // No live demo yet: add one here once it's deployed. Never link to a placeholder.
+  links: [{ label: 'Code', href: 'https://github.com/hummus03/Orbital-Tracker', kind: 'code' }],
   linkNote: 'Not deployed yet. The screen recordings below are the demo.',
   seo: {
     title: 'Orbital Tracker: live satellite tracking and pass prediction',
@@ -337,9 +335,8 @@ const wildlens: Project = {
     'A full-stack app where wildlife photos pin themselves to a shared map using their GPS metadata, with an optional ML check that keeps non-wildlife photos off the map.',
   tags: ['Next.js', 'TypeScript', 'Prisma', 'Google Maps API', 'Tailwind CSS'],
   role: null, // TODO: confirm whether you built it alone or with a team
-  // TODO: add { label: 'Code', href: 'https://github.com/hummus03/wildlens', kind: 'code' }
-  // once the repository is public. There is no live demo; the recordings are the demo.
-  links: [],
+  // There is no live demo; the recordings are the demo.
+  links: [{ label: 'Code', href: 'https://github.com/hummus03/wildlens', kind: 'code' }],
   linkNote: 'No live demo yet. The screen recordings below are the demo.',
   seo: {
     title: 'WildLens: community wildlife mapping',
